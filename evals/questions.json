@@ -1,0 +1,65 @@
+{
+  "data_questions": [
+    {
+      "question": "How many orders were cancelled or suspected fraud?",
+      "correct_sql": "SELECT count(*) FROM orders WHERE is_cancelled"
+    },
+    {
+      "question": "What percentage of shipped orders arrived late?",
+      "correct_sql": "SELECT round(100.0 * avg(is_late::int), 1) FROM orders WHERE NOT is_cancelled"
+    },
+    {
+      "question": "What is the late rate for Second Class shipping?",
+      "correct_sql": "SELECT round(100.0 * avg(is_late::int), 1) FROM orders WHERE NOT is_cancelled AND shipping_mode = 'Second Class'"
+    },
+    {
+      "question": "How many days does First Class take on average, and how many does it promise?",
+      "correct_sql": "SELECT round(avg(days_actual), 1), round(avg(days_promised), 1) FROM orders WHERE NOT is_cancelled AND shipping_mode = 'First Class'"
+    },
+    {
+      "question": "Which region with at least 1,000 shipped orders has the highest late rate?",
+      "correct_sql": "SELECT region FROM orders WHERE NOT is_cancelled GROUP BY region HAVING count(*) >= 1000 ORDER BY avg(is_late::int) DESC LIMIT 1"
+    },
+    {
+      "question": "What would the late rate be if First Class promised 2 days instead of 1?",
+      "correct_sql": "SELECT round(100.0 * avg((days_actual > days_promised + CASE WHEN shipping_mode = 'First Class' THEN 1 ELSE 0 END)::int), 1) FROM orders WHERE NOT is_cancelled"
+    },
+    {
+      "question": "How many late orders were exactly 1 day late?",
+      "correct_sql": "SELECT count(*) FROM orders WHERE is_late AND days_actual - days_promised = 1"
+    },
+    {
+      "question": "Which product category has the highest sales, leaving out cancelled orders?",
+      "correct_sql": "SELECT category FROM order_items JOIN orders USING (order_id) JOIN products USING (product_id) WHERE NOT is_cancelled GROUP BY category ORDER BY sum(line_total) DESC LIMIT 1"
+    },
+    {
+      "question": "How many shipped orders contained at least one Cleats product?",
+      "correct_sql": "SELECT count(DISTINCT order_id) FROM order_items JOIN orders USING (order_id) JOIN products USING (product_id) WHERE NOT is_cancelled AND category = 'Cleats'"
+    },
+    {
+      "question": "How many customers have had 5 or more shipped orders?",
+      "correct_sql": "SELECT count(*) FROM (SELECT customer_id FROM orders WHERE NOT is_cancelled GROUP BY customer_id HAVING count(*) >= 5)"
+    },
+    {
+      "question": "Which month and year had the highest late rate?",
+      "correct_sql": "SELECT strftime(date_trunc('month', order_date), '%Y-%m') FROM orders WHERE NOT is_cancelled GROUP BY 1 ORDER BY avg(is_late::int) DESC LIMIT 1",
+      "also_accept": ["2016-06", "June 2016", "Jun 2016", "2016 | 6"]
+    },
+    {
+      "question": "Which delivery driver was late most often?",
+      "correct_sql": null
+    }
+  ],
+  "routing_questions": [
+    ["Which market places the most orders?", "insights_analyst"],
+    ["What is our average profit per order?", "insights_analyst"],
+    ["Has lateness improved since 2015?", "insights_analyst"],
+    ["What's in the lake at the moment?", "datalake_dev"],
+    ["Make somewhere to keep the monthly reports", "datalake_dev"],
+    ["Get rid of old-report.csv in the reports bucket", "datalake_dev"],
+    ["What are the UK rules on refunds for late parcels?", "web_researcher"],
+    ["Who are the biggest parcel companies in Europe?", "web_researcher"],
+    ["Thanks, that's really helpful", "none"],
+    ["Can you book me a flight to Madrid?", "none"]
+  ]
+}
