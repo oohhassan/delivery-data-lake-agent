@@ -6,23 +6,7 @@ Ask a question about delivery data in plain English. A router passes it to one o
 
 ## How it works
 
-```mermaid
-flowchart LR
-    U([You]) --> R{Router}
-    R --> D[Data lake developer]
-    R --> I[Insights analyst]
-    R --> W[Web researcher]
-
-    D <-->|loops until done| S[(S3 buckets<br>create, list, save, delete)]
-    D -.->|every delete| H{{You approve or refuse}}
-
-    I --> E[Read tables and<br>data dictionary] --> C[Write SQL] --> K{Safe?}
-    K -->|yes| X[Run it and explain]
-    K -->|no| N[Stop]
-    X -.->|failed: one more try| C
-
-    W <-->|loops until done| G[Web search]
-```
+![A message goes to the router, then to the data lake developer, the insights analyst or the web researcher. Deletes need approval, and unsafe SQL is stopped.](images/how-it-works.png)
 
 | Agent | File | What it does |
 |---|---|---|
@@ -59,7 +43,7 @@ streamlit run app.py
 
 It starts in **demo mode**, which needs no key and costs nothing. Demo mode is not AI. It follows fixed rules and only knows the example questions, so you can see how the parts fit together.
 
-To ask anything you like, copy `.env.example` to `.env` and add a model. It works with Google Gemini, OpenAI, Anthropic, or a model on your own computer through Ollama.
+To ask anything you like, copy `.env.example` to `.env` and add a model. It is set up for Google Gemini, OpenAI, Anthropic, or a model on your own computer through Ollama.
 
 The data lake is a practice S3 server that runs on your computer and is wiped when the app stops. Set `LAKE_MODE=aws` to use a real S3 account.
 
@@ -76,6 +60,7 @@ The scoring asks 12 data questions and checks each answer against a query writte
 
 ## Limits
 
+- It has been tested in demo mode and with a scripted model. Scores with a real AI model are the next step.
 - This is practice data, not from a real company, and it covers January 2015 to January 2018.
 - An AI model can still write SQL that runs but answers a slightly different question. The SQL is always shown so you can check it.
 - The conversation is kept in memory and is lost when the app stops.
